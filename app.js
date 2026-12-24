@@ -57,10 +57,13 @@ function render() {
   $("storage").hidden = storageOk;
   $("first").hidden = has;
   $("made-block").hidden = $("factors").hidden = !has;
+  $("early").hidden = !has || state.records.length >= 28;
   if (has) {
     $("num").textContent = r.answer;
     $("num").className = "d" + String(r.answer).length;
     $("on").textContent = `on ${longDate(date)}`;
+    const n = state.records.length;
+    $("early").textContent = `Based on ${n} saved day${n === 1 ? "" : "s"}. It learns your weekdays as you save more.`;
     $("factors").textContent = `Usual day ${Math.round(r.usual)} × ${dayName(date)} ${r.weekday.toFixed(2)} × safety ${r.safety.toFixed(2)}`;
   }
   $("moved").textContent = moved;
@@ -98,7 +101,7 @@ function renderChart() {
 
 function renderReplay() {
   const days = yaz.dates.map((date, i) => ({ date, demand: yaz.items[$("item").value][i] })).filter(d => d.demand > 0);
-  const results = ["tool", "average7"].map(rule => replay(days, margin(), rule, 28));
+  const results = ["tool", "average7", "weekday4"].map(rule => replay(days, margin(), rule, 28));
   const rows = [["Left over", t => t.left], ["Missed sales", t => t.missed], ["Cost of mistakes", t => mistakeCost(t, state.price, state.cost)]];
   $("result").tBodies[0].replaceChildren(...rows.map(([name, value]) => {
     const tr = document.createElement("tr"), th = Object.assign(document.createElement("th"), { scope: "row", textContent: name });

@@ -27,7 +27,7 @@ def text(page, sel):
 
 
 def table(page):
-    return [r.split() [-2:] for r in page.locator("#result tbody tr").all_inner_texts()]
+    return [r.split("\t")[1:] for r in page.locator("#result tbody tr").all_inner_texts()]
 
 
 def layout(page, tag):
@@ -63,6 +63,8 @@ try:
 
             box = page.locator("#num").bounding_box()
             check(f"{tag} 1: 26 visible without scrolling", text(page, "#num") == "26" and box["y"] + box["height"] <= height, box)
+            low = page.locator("#cost").bounding_box()
+            check(f"{tag} 1: left count and price fit the first screen", low["y"] + low["height"] <= height, low)
             layout(page, tag)
 
             save(page, 0)
@@ -76,6 +78,10 @@ try:
 
             price(page, 10, 7)
             check(f"{tag} 3: price 10/7 gives 23", text(page, "#num") == "23", text(page, "#num"))
+            for n, want in ((0, "28"), (9, "25")):
+                save(page, n)
+                check(f"{tag} 3: at 10/7, {n} left gives {want}", text(page, "#num") == want, text(page, "#num"))
+                page.click("#undo")
             price(page, 7, 10)
             check(f"{tag} 3: bad price keeps answer", text(page, "#price-error") == "The price must be higher than the ingredient cost." and text(page, "#num") == "23")
             price(page, 20, 10)
@@ -87,22 +93,23 @@ try:
                   and page.locator("#chart-text li").all_text_contents() == count and text(page, "#num") == "26")
 
             ms = page.evaluate("(() => { const t = performance.now(); document.getElementById('replay').click(); return performance.now() - t })()")
-            check(f"{tag} 5: replay table", table(page) == [["2,390", "1,543"], ["1,917", "3,550"], ["43,070", "50,930"]], table(page))
+            check(f"{tag} 5: replay table", table(page) == [["2,390", "1,543", "1,566"], ["1,917", "3,550", "3,104"], ["43,070", "50,930", "46,700"]], table(page))
             check(f"{tag} 5: replay under 2 s ({ms:.0f} ms)", ms < 2000)
             price(page, 10, 7)
-            check(f"{tag} 5: replay at 10/7", table(page) == [["1,235", "1,543"], ["3,266", "3,550"], ["18,443", "21,451"]], table(page))
+            check(f"{tag} 5: replay at 10/7", table(page) == [["1,235", "1,543", "1,566"], ["3,266", "3,550", "3,104"], ["18,443", "21,451", "20,274"]], table(page))
             layout(page, f"{tag} with table")
 
             page.click("#own")
-            check(f"{tag} 6: empty shop", text(page, "#answer") == "Save your first day to get a number.", text(page, "#answer"))
+            check(f"{tag} 6: empty shop", text(page, "#answer") == "No record yet. Make your usual number, then save the day at closing time.", text(page, "#answer"))
             price(page, 10, 7)
             page.fill("#made", "40")
             save(page, 0)
             check(f"{tag} 6: own shop gives 51", text(page, "#num") == "51", text(page, "#answer"))
+            check(f"{tag} 6: first answer says what it rests on", text(page, "#early") == "Based on 1 saved day. It learns your weekdays as you save more.", text(page, "#early"))
             page.reload(wait_until="networkidle")
             check(f"{tag} 6: reload keeps 51", text(page, "#num") == "51" and text(page, "#shop") == "My shop")
             page.click("#example")
-            check(f"{tag} 6: example gives 26", text(page, "#num") == "26")
+            check(f"{tag} 6: example gives 26", text(page, "#num") == "26" and not page.is_visible("#early"))
 
             page.evaluate("localStorage.setItem('hmt.v1', '{broken')")
             page.reload(wait_until="networkidle")

@@ -923,6 +923,202 @@
    "left": 1558,
    "missed": 3663,
    "soldOutDays": 448
+  },
+  "calamari|0.3|weekday4|first4weeks": {
+   "made": 150,
+   "sold": 112,
+   "left": 38,
+   "missed": 21,
+   "soldOutDays": 13
+  },
+  "calamari|0.3|weekday4|after": {
+   "made": 2128,
+   "sold": 1869,
+   "left": 259,
+   "missed": 1216,
+   "soldOutDays": 556
+  },
+  "calamari|0.5|weekday4|first4weeks": {
+   "made": 150,
+   "sold": 112,
+   "left": 38,
+   "missed": 21,
+   "soldOutDays": 13
+  },
+  "calamari|0.5|weekday4|after": {
+   "made": 2128,
+   "sold": 1869,
+   "left": 259,
+   "missed": 1216,
+   "soldOutDays": 556
+  },
+  "fish|0.3|weekday4|first4weeks": {
+   "made": 131,
+   "sold": 111,
+   "left": 20,
+   "missed": 43,
+   "soldOutDays": 15
+  },
+  "fish|0.3|weekday4|after": {
+   "made": 2558,
+   "sold": 2215,
+   "left": 343,
+   "missed": 1179,
+   "soldOutDays": 517
+  },
+  "fish|0.5|weekday4|first4weeks": {
+   "made": 131,
+   "sold": 111,
+   "left": 20,
+   "missed": 43,
+   "soldOutDays": 15
+  },
+  "fish|0.5|weekday4|after": {
+   "made": 2558,
+   "sold": 2215,
+   "left": 343,
+   "missed": 1179,
+   "soldOutDays": 517
+  },
+  "shrimp|0.3|weekday4|first4weeks": {
+   "made": 169,
+   "sold": 154,
+   "left": 15,
+   "missed": 94,
+   "soldOutDays": 20
+  },
+  "shrimp|0.3|weekday4|after": {
+   "made": 5734,
+   "sold": 5046,
+   "left": 688,
+   "missed": 2304,
+   "soldOutDays": 519
+  },
+  "shrimp|0.5|weekday4|first4weeks": {
+   "made": 169,
+   "sold": 154,
+   "left": 15,
+   "missed": 94,
+   "soldOutDays": 20
+  },
+  "shrimp|0.5|weekday4|after": {
+   "made": 5734,
+   "sold": 5046,
+   "left": 688,
+   "missed": 2304,
+   "soldOutDays": 519
+  },
+  "chicken|0.3|weekday4|first4weeks": {
+   "made": 876,
+   "sold": 789,
+   "left": 87,
+   "missed": 120,
+   "soldOutDays": 15
+  },
+  "chicken|0.3|weekday4|after": {
+   "made": 21222,
+   "sold": 19010,
+   "left": 2212,
+   "missed": 3098,
+   "soldOutDays": 425
+  },
+  "chicken|0.5|weekday4|first4weeks": {
+   "made": 876,
+   "sold": 789,
+   "left": 87,
+   "missed": 120,
+   "soldOutDays": 15
+  },
+  "chicken|0.5|weekday4|after": {
+   "made": 21222,
+   "sold": 19010,
+   "left": 2212,
+   "missed": 3098,
+   "soldOutDays": 425
+  },
+  "koefte|0.3|weekday4|first4weeks": {
+   "made": 572,
+   "sold": 490,
+   "left": 82,
+   "missed": 63,
+   "soldOutDays": 12
+  },
+  "koefte|0.3|weekday4|after": {
+   "made": 14638,
+   "sold": 13072,
+   "left": 1566,
+   "missed": 3104,
+   "soldOutDays": 447
+  },
+  "koefte|0.5|weekday4|first4weeks": {
+   "made": 572,
+   "sold": 490,
+   "left": 82,
+   "missed": 63,
+   "soldOutDays": 12
+  },
+  "koefte|0.5|weekday4|after": {
+   "made": 14638,
+   "sold": 13072,
+   "left": 1566,
+   "missed": 3104,
+   "soldOutDays": 447
+  },
+  "lamb|0.3|weekday4|first4weeks": {
+   "made": 830,
+   "sold": 764,
+   "left": 66,
+   "missed": 116,
+   "soldOutDays": 15
+  },
+  "lamb|0.3|weekday4|after": {
+   "made": 22109,
+   "sold": 19750,
+   "left": 2359,
+   "missed": 3329,
+   "soldOutDays": 411
+  },
+  "lamb|0.5|weekday4|first4weeks": {
+   "made": 830,
+   "sold": 764,
+   "left": 66,
+   "missed": 116,
+   "soldOutDays": 15
+  },
+  "lamb|0.5|weekday4|after": {
+   "made": 22109,
+   "sold": 19750,
+   "left": 2359,
+   "missed": 3329,
+   "soldOutDays": 411
+  },
+  "steak|0.3|weekday4|first4weeks": {
+   "made": 721,
+   "sold": 673,
+   "left": 48,
+   "missed": 155,
+   "soldOutDays": 18
+  },
+  "steak|0.3|weekday4|after": {
+   "made": 15310,
+   "sold": 13542,
+   "left": 1768,
+   "missed": 2649,
+   "soldOutDays": 415
+  },
+  "steak|0.5|weekday4|first4weeks": {
+   "made": 721,
+   "sold": 673,
+   "left": 48,
+   "missed": 155,
+   "soldOutDays": 18
+  },
+  "steak|0.5|weekday4|after": {
+   "made": 15310,
+   "sold": 13542,
+   "left": 1768,
+   "missed": 2649,
+   "soldOutDays": 415
   }
  },
  "example": {

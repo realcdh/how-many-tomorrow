@@ -32,6 +32,12 @@ export function average7(records) {
   const s = records.slice(-7).map(x => x.made - x.left), last = records.at(-1);
   return Math.max(roundHalfUp(s.reduce((a, b) => a + b, 0) / s.length * (last.left === 0 ? 1.2 : 1)), 1);
 }
+// the same weekday, last four times it was open
+export function weekday4(records, nextDate) {
+  const w = records.filter(x => weekday(x.date) === weekday(nextDate)).slice(-4);
+  if (!w.length) return average7(records);
+  return Math.max(roundHalfUp(w.reduce((a, x) => a + x.made - x.left, 0) / w.length * (w.at(-1).left === 0 ? 1.2 : 1)), 1);
+}
 // days: [{date, demand}] with demand > 0
 export function replay(days, margin, rule, from = 28, to = Infinity) {
   const f = days.slice(0, 7).map(x => x.demand).sort((a, b) => a - b), log = [];
@@ -41,7 +47,7 @@ export function replay(days, margin, rule, from = 28, to = Infinity) {
     const sold = Math.min(x.demand, made);
     if (i >= from && i < to) { t.made += made; t.sold += sold; t.left += made - sold; t.missed += x.demand - sold; t.soldOutDays += x.demand >= made; }
     log.push({ date: x.date, made, left: made - sold, missed: x.demand - sold });
-    if (days[i + 1]) made = rule === "average7" ? average7(log) : tomorrow(log, days[i + 1].date, margin).answer;
+    if (days[i + 1]) made = rule === "average7" ? average7(log) : rule === "weekday4" ? weekday4(log, days[i + 1].date) : tomorrow(log, days[i + 1].date, margin).answer;
   });
   return { ...t, log };
 }

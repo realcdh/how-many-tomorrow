@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { tomorrow, replay, checkDay, isDay, mistakeCost } from "../core.js";
+import { tomorrow, weekday4, replay, checkDay, isDay, mistakeCost } from "../core.js";
 
 const read = p => JSON.parse(fs.readFileSync(new URL(p, import.meta.url)));
 const E = read("expected.json"), yaz = read("../data/yaz.json"), shipped = read("../data/example.json");
@@ -47,6 +47,14 @@ test("spec: koefte replay table and costs", () => {
   assert.deepEqual([a.left, a.missed, mistakeCost(a, 20, 10), b.left, b.missed, mistakeCost(b, 20, 10)], [2390, 1917, 43070, 1543, 3550, 50930]);
   const [c, d] = ["tool", "average7"].map(r => replay(days("koefte"), 0.3, r, 28));
   assert.deepEqual([c.left, c.missed, mistakeCost(c, 10, 7), d.left, d.missed, mistakeCost(d, 10, 7)], [1235, 3266, 18443, 1543, 3550, 21451]);
+});
+
+test("weekday4: same-weekday mean, +20% after a sell-out, 7-day average when that weekday is new", () => {
+  assert.equal(weekday4(month, "2026-11-30"), 30);
+  assert.equal(weekday4(month, "2026-12-05"), 48);
+  assert.equal(weekday4(one(5), "2026-11-03"), 35);
+  const t = replay(days("koefte"), 0.5, "weekday4", 28);
+  assert.deepEqual([t.left, t.missed, mistakeCost(t, 20, 10), mistakeCost(t, 10, 7)], [1566, 3104, 46700, 20274]);
 });
 
 test("answer never passes the 9999 the form accepts", () => assert.equal(tomorrow(rec([["2026-11-02", 9999, 0]]), "2026-11-03", 0.5).answer, 9999));
