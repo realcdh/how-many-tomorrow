@@ -1,5 +1,5 @@
 """Spec section 7 in a real browser. Run: python3 tests/browser.py (needs Playwright with Chromium)."""
-import datetime, functools, http.server, pathlib, threading
+import datetime, functools, http.server, pathlib, threading, time
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -26,8 +26,10 @@ def text(page, sel):
     return page.inner_text(sel).strip()
 
 
-def table(page):
-    return [r.split("\t")[1:] for r in page.locator("#result tbody tr").all_inner_texts()]
+def table(page, sel="#result"):
+    page.wait_for_function(f"document.querySelectorAll('{sel} tbody tr').length >= 3")
+    page.wait_for_timeout(50)
+    return [r.split("\t")[1:] for r in page.locator(f"{sel} tbody tr").all_inner_texts()]
 
 
 def layout(page, tag):
@@ -92,12 +94,31 @@ try:
             check(f"{tag} 4: left 40 of 26 refused", text(page, "#error") == "More left than you made. Check both numbers."
                   and page.locator("#chart-text li").all_text_contents() == count and text(page, "#num") == "26")
 
-            ms = page.evaluate("(() => { const t = performance.now(); document.getElementById('replay').click(); return performance.now() - t })()")
+            started = time.monotonic()
+            page.click("#replay")
+            page.wait_for_function("document.querySelectorAll('#result tbody tr').length === 3")
+            ms = 1000 * (time.monotonic() - started)
             check(f"{tag} 5: replay table", table(page) == [["2,390", "1,543", "1,566"], ["1,917", "3,550", "3,104"], ["43,070", "50,930", "46,700"]], table(page))
             check(f"{tag} 5: replay under 2 s ({ms:.0f} ms)", ms < 2000)
             price(page, 10, 7)
             check(f"{tag} 5: replay at 10/7", table(page) == [["1,235", "1,543", "1,566"], ["3,266", "3,550", "3,104"], ["18,443", "21,451", "20,274"]], table(page))
             layout(page, f"{tag} with table")
+
+            page.select_option("#set", "frn")
+            check(f"{tag} 5: another set of records lists its own series",
+                  page.locator("#item option").count() == 13 and text(page, "#all-n") == "13", page.locator("#item option").count())
+            started = time.monotonic()
+            page.click("#runall")
+            page.wait_for_selector("#all tbody tr", timeout=60000)
+            rows = table(page, "#all")
+            check(f"{tag} 5: run all 13 series in the browser ({time.monotonic() - started:.1f} s)",
+                  rows == [["0.3", "+0.3 % (6 of 13)", "-4.5 % (10 of 13)", "103 %", "99 %"],
+                           ["0.5", "-9.6 % (12 of 13)", "-12.8 % (13 of 13)", "228 %", "72 %"],
+                           ["0.3", "+1.1 % (5 of 13)", "-4.2 % (11 of 13)", "93 %", "105 %"],
+                           ["0.5", "-1.7 % (8 of 13)", "-7.1 % (11 of 13)", "155 %", "84 %"]], rows)
+            check(f"{tag} 5: run all says how long it took", "seconds" in text(page, "#progress"), text(page, "#progress"))
+            layout(page, f"{tag} with every series")
+            page.select_option("#set", "yaz")
 
             page.click("#own")
             check(f"{tag} 6: empty shop", text(page, "#answer") == "No record yet. Make your usual number, then save the day at closing time.", text(page, "#answer"))

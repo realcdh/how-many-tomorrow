@@ -1,11 +1,15 @@
 import { tomorrow, replay, weekday, isDay, checkDay, mistakeCost } from "./core.js";
+import { days as seriesDays, runSeries, table, pct, spell } from "./table.js";
 
 const KEY = "hmt.v1", PRICE = 20, COST = 10;
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const $ = id => document.getElementById(id);
 const json = async path => (await fetch(path)).json();
-const [shipped, yaz] = await Promise.all([json("data/example.json"), json("data/yaz.json")]);
+const shipped = await json("data/example.json");
+// the recorded sales are only needed further down the page, so they load after the first paint
+let loading = null;
+const records = () => (loading ??= json("data/replay.json").then(b => { fillItems(b); return b; }));
 
 const dayName = iso => DAYS[weekday(iso)];
 const longDate = iso => `${dayName(iso)} ${+iso.slice(8)} ${MONTHS[iso.slice(5, 7) - 1]}`;
@@ -99,16 +103,52 @@ function renderChart() {
   $("scale").textContent = `One square is ${k} pieces.`;
 }
 
-function renderReplay() {
-  const days = yaz.dates.map((date, i) => ({ date, demand: yaz.items[$("item").value][i] })).filter(d => d.demand > 0);
+function fillItems(bank) {
+  const set = bank[$("set").value];
+  $("item").replaceChildren(...Object.keys(set.series).map(k => new Option(k, k)));
+  if (set.series.koefte) $("item").value = "koefte";
+  $("all-n").textContent = Object.keys(set.series).length;
+}
+
+async function renderReplay() {
+  const bank = await records(), set = bank[$("set").value];
+  const days = seriesDays(set, $("item").value in set.series ? $("item").value : Object.keys(set.series)[0]);
   const results = ["tool", "average7", "weekday4"].map(rule => replay(days, margin(), rule, 28));
   const rows = [["Left over", t => t.left], ["Missed sales", t => t.missed], ["Cost of mistakes", t => mistakeCost(t, state.price, state.cost)]];
   $("result").tBodies[0].replaceChildren(...rows.map(([name, value]) => {
     const tr = document.createElement("tr"), th = Object.assign(document.createElement("th"), { scope: "row", textContent: name });
-    tr.append(th, ...results.map(t => Object.assign(document.createElement("td"), { textContent: value(t).toLocaleString("en-US") })));
+    tr.append(th, ...results.map(t => Object.assign(document.createElement("td"), { textContent: Math.round(value(t)).toLocaleString("en-US") })));
     return tr;
   }));
   $("result").hidden = false;
+}
+
+// Runs every series of the chosen records through the same code, one series at a time so the page
+// keeps answering while it works. The bakery chain takes about a minute.
+let running = false;
+async function runAll() {
+  if (running) return;
+  running = true;
+  $("runall").disabled = true;
+  const bank = await records(), set = bank[$("set").value], keys = Object.keys(set.series);
+  const rows = [], started = Date.now();
+  for (const [i, key] of keys.entries()) {
+    $("progress").textContent = `${i} of ${keys.length} series, ${key}`;
+    await new Promise(done => setTimeout(done, 0));
+    for (const r of runSeries(seriesDays(set, key))) rows.push({ item: key, ...r });
+  }
+  $("progress").textContent = `${keys.length} series in ${((Date.now() - started) / 1000).toFixed(0)} seconds, on your own machine.`;
+  const cell = text => Object.assign(document.createElement("td"), { textContent: text });
+  $("all").tBodies[0].replaceChildren(...table(rows).map(r => {
+    const tr = document.createElement("tr");
+    tr.append(Object.assign(document.createElement("th"), { scope: "row", textContent: spell(r.window) }),
+      cell(r.margin), cell(`${pct(r.vs_average7)} (${r.beats_average7} of ${r.series})`),
+      cell(`${pct(r.vs_weekday4)} (${r.beats_weekday4} of ${r.series})`),
+      cell(`${r.leftovers.toFixed(0)} %`), cell(`${r.missed.toFixed(0)} %`));
+    return tr;
+  }));
+  $("all").hidden = $("all-note").hidden = false;
+  $("runall").disabled = running = false;
 }
 
 function reset() {
@@ -167,6 +207,12 @@ for (const id of ["price", "cost"]) $(id).addEventListener("change", () => {
 $("own").addEventListener("click", () => open(own ??= newShop()));
 $("example").addEventListener("click", () => open(example = newExample()));
 $("replay").addEventListener("click", renderReplay);
+$("runall").addEventListener("click", runAll);
 $("item").addEventListener("change", () => { if (!$("result").hidden) renderReplay(); });
-$("item").replaceChildren(...["koefte", ...Object.keys(yaz.items).filter(k => k !== "koefte")].map(k => new Option(k, k)));
+$("set").addEventListener("change", async () => {
+  fillItems(await records());
+  $("result").hidden = $("all").hidden = $("all-note").hidden = true;
+  $("progress").textContent = "";
+});
 open(state);
+records();

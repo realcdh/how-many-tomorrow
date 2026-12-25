@@ -35,6 +35,8 @@ button.link{border:0;text-decoration:underline;padding:0}
 .out{width:100%;height:5px;background:#a8281e;margin-bottom:2px}
 .col span{margin-top:4px}
 table{border-collapse:collapse;width:100%;margin-top:12px}
+.wide{overflow-x:auto}
+.wide table{min-width:560px}
 th,td{border-bottom:1px solid #12241c;padding:6px 4px;text-align:right;font-size:16px}
 th[scope=row]{text-align:left;white-space:nowrap}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -90,9 +92,14 @@ footer{margin-top:32px}
 </section>
 
 <section id="check">
-  <h2>Check it on two years of real sales</h2>
+  <h2>Check it on recorded sales</h2>
   <div class="row">
-    <div><label for="item">Ingredient</label><select id="item"></select></div>
+    <div><label for="set">Sales records</label><select id="set">
+      <option value="yaz">Restaurant, Stuttgart</option>
+      <option value="chain">Bakery chain, 35 stores</option>
+      <option value="frn">Fresh-food stores, China</option>
+    </select></div>
+    <div><label for="item">Item</label><select id="item"></select></div>
     <button type="button" id="replay">Replay</button>
   </div>
   <table id="result" aria-live="polite" hidden>
@@ -100,6 +107,14 @@ footer{margin-top:32px}
     <tbody></tbody>
   </table>
   <p>Each day the method sees only what it would have sold. First 28 days not counted. The two averages add 20% after a sell-out.</p>
+  <h2>Run every series yourself</h2>
+  <p>This runs the page’s own code over all <span id="all-n"></span> sales series of the records above and prints the rows the write-up reports.</p>
+  <div class="row"><button type="button" id="runall">Run all series</button><p id="progress" aria-live="polite"></p></div>
+  <div class="wide"><table id="all" hidden>
+    <thead><tr><th scope="col">Days counted</th><th scope="col">Margin</th><th scope="col">vs 7-day average</th><th scope="col">vs same weekday</th><th scope="col">Left over</th><th scope="col">Missed sales</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+  <p id="all-note" hidden>Median change in the cost of mistakes across series, with the count of series this tool wins, then leftovers and missed sales as a share of the 7-day average’s.</p>
 </section>
 
 <section class="row">

@@ -2,11 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { tomorrow, weekday4, replay, checkDay, isDay, mistakeCost } from "../core.js";
+import { days as seriesDays } from "../table.js";
 
 const read = p => JSON.parse(fs.readFileSync(new URL(p, import.meta.url)));
-const E = read("expected.json"), yaz = read("../data/yaz.json"), shipped = read("../data/example.json");
+const E = read("expected.json"), bank = read("../data/replay.json"), shipped = read("../data/example.json");
 const rec = rows => rows.map(([date, made, left]) => ({ date, made, left }));
-const days = item => yaz.dates.map((date, i) => ({ date, demand: yaz.items[item][i] })).filter(d => d.demand > 0);
+const days = item => seriesDays(bank.yaz, item);
 
 for (const [i, c] of [...E.cases, E.example].entries()) test(`expected.json case ${i + 1}`, () => {
   const r = tomorrow(rec(c.records), c.next, c.margin);
